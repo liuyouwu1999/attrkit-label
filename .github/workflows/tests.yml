@@ -1,0 +1,24 @@
+name: tests
+on:
+  push:
+  pull_request:
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install system Qt deps
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1
+      - name: Install deps
+        run: |
+          python -m pip install -U pip
+          pip install PyQt6 pytest
+      - name: Install minimal upstream deps
+        run: pip install termcolor importlib_metadata natsort markdown qrcode jsonlines json_repair qimage2ndarray opencv-python-headless openai filterpy PyYAML pillow requests tqdm
+      - name: Run attribute-labeling tests
+        run: pytest tests/test_labeling/test_attr_propagate.py tests/test_labeling/test_attr_propagate_mode.py tests/test_labeling/test_label_widget_attributes.py tests/test_labeling/test_label_dialog_attributes.py tests/test_utils/test_label_converter.py -q
